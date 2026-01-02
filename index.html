@@ -1,0 +1,640 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8" />
+  <title>Audit Preparation Tool – ISO 9001 / 14001 / 45001</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    :root{
+      --bg:#05070b;
+      --panel:#0b1018;
+      --panel-soft:#131a24;
+      --muted:#181f2b;
+      --ink:#e9eef5;
+      --ink-soft:#c0cad8;
+      --accent:#7cd4ff;
+      --accent-soft:#143045;
+      --border:#273244;
+      --border-strong:#334158;
+      --tag:#1d2837;
+      --radius:14px;
+      --shadow:0 10px 30px rgba(0,0,0,.45);
+    }
+    *{box-sizing:border-box;}
+    html,body{height:100%;}
+    body{
+      margin:0;
+      font:14px/1.5 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Ubuntu,sans-serif;
+      background:radial-gradient(circle at top,#101624 0,#05070b 55%);
+      color:var(--ink);
+    }
+    .app{
+      display:grid;
+      grid-template-columns:320px 1fr;
+      gap:14px;
+      min-height:100vh;
+      padding:14px;
+    }
+    @media(max-width:960px){
+      .app{grid-template-columns:1fr;}
+    }
+    aside{
+      background:var(--panel);
+      border-radius:var(--radius);
+      padding:14px;
+      border:1px solid var(--border);
+      box-shadow:var(--shadow);
+      height:fit-content;
+      position:sticky;
+      top:10px;
+      max-height:calc(100vh - 20px);
+      overflow:auto;
+    }
+    main{
+      padding:4px;
+    }
+    h1{
+      margin:0 0 4px;
+      font-size:20px;
+      letter-spacing:.03em;
+    }
+    p{margin:6px 0;}
+    .tag{
+      display:inline-flex;
+      align-items:center;
+      gap:6px;
+      background:var(--tag);
+      border-radius:999px;
+      padding:3px 9px;
+      font-size:11px;
+      color:var(--ink-soft);
+      border:1px solid #202b3a;
+    }
+    .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;}
+    .std-toggle{
+      flex:1;
+      text-align:center;
+      padding:6px 8px;
+      border-radius:999px;
+      border:1px solid var(--border);
+      background:var(--panel-soft);
+      color:var(--ink-soft);
+      font-size:13px;
+      cursor:pointer;
+      user-select:none;
+    }
+    .std-toggle.active{
+      background:var(--accent-soft);
+      border-color:var(--accent);
+      color:var(--ink);
+      box-shadow:0 0 0 1px rgba(124,212,255,.4);
+    }
+    .badge{
+      display:inline-block;
+      padding:2px 8px;
+      border-radius:999px;
+      font-size:11px;
+      font-weight:600;
+      letter-spacing:.03em;
+      text-transform:uppercase;
+    }
+    .badge.mandatory{
+      background:rgba(255,143,163,.12);
+      border:1px solid rgba(255,143,163,.65);
+      color:#ffd2dd;
+    }
+    .badge.best{
+      background:rgba(143,211,255,.12);
+      border:1px solid rgba(143,211,255,.7);
+      color:#d5f0ff;
+    }
+    .badge.disc{
+      background:rgba(195,242,122,.12);
+      border:1px solid rgba(195,242,122,.7);
+      color:#e6ffb5;
+    }
+    .card{
+      background:#070b13;
+      border-radius:var(--radius);
+      border:1px solid var(--border-strong);
+      padding:14px 16px 12px;
+      margin-bottom:12px;
+      box-shadow:var(--shadow);
+    }
+    .card h2{
+      margin:0 0 4px;
+      font-size:16px;
+    }
+    .clause-meta{
+      font-size:12px;
+      color:var(--ink-soft);
+      display:flex;
+      flex-wrap:wrap;
+      gap:6px;
+      align-items:center;
+    }
+    .pill{
+      border-radius:999px;
+      padding:2px 8px;
+      border:1px solid #253144;
+      background:#141b26;
+      font-size:11px;
+      color:var(--ink-soft);
+    }
+    .section-title{
+      font-size:12px;
+      font-weight:600;
+      text-transform:uppercase;
+      letter-spacing:.12em;
+      color:var(--ink-soft);
+      margin-top:10px;
+      margin-bottom:4px;
+    }
+    ul{
+      margin:4px 0 6px 18px;
+      padding:0;
+    }
+    li{margin-bottom:2px;}
+    .checkbox-row{
+      margin-top:8px;
+      font-size:12px;
+      color:var(--ink-soft);
+      display:flex;
+      flex-wrap:wrap;
+      gap:10px;
+    }
+    label.cb{
+      display:flex;
+      align-items:center;
+      gap:4px;
+    }
+    input[type=checkbox]{accent-color:#5fbfff;}
+    table{
+      width:100%;
+      border-collapse:collapse;
+      font-size:12px;
+    }
+    th,td{
+      border:1px solid #232c3d;
+      padding:6px 7px;
+      vertical-align:top;
+    }
+    th{
+      background:#101725;
+      font-weight:600;
+      color:var(--ink-soft);
+    }
+    tr:nth-child(even) td{
+      background:#0d131f;
+    }
+    tr:nth-child(odd) td{
+      background:#080c15;
+    }
+
+    .clause-filter-group{
+      margin-top:6px;
+      border-radius:10px;
+      border:1px solid #202637;
+      background:#101624;
+      padding:4px 6px;
+    }
+    .clause-filter-group summary{
+      list-style:none;
+      cursor:pointer;
+      font-size:12px;
+      color:var(--ink-soft);
+      padding:4px 2px;
+    }
+    .clause-filter-group summary::-webkit-details-marker{display:none;}
+    .clause-filter-list{
+      margin:2px 0 4px;
+      padding:0 0 4px;
+    }
+    .clause-filter-item{
+      display:flex;
+      align-items:center;
+      gap:6px;
+      font-size:12px;
+      color:var(--ink-soft);
+      margin-bottom:2px;
+    }
+    .cf-text{
+      cursor:pointer;
+      text-decoration:none;
+    }
+    .cf-text:hover{
+      text-decoration:underline;
+    }
+
+    .main-group{
+      border-radius:12px;
+      border:1px solid #2a3548;
+      background:#0d131d;
+      margin-bottom:10px;
+      box-shadow:var(--shadow);
+    }
+    .main-group summary{
+      list-style:none;
+      cursor:pointer;
+      padding:8px 12px;
+      font-size:13px;
+      font-weight:600;
+      letter-spacing:.06em;
+      text-transform:uppercase;
+      color:var(--ink-soft);
+      background:#151e30;
+      border-radius:12px;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+    }
+    .main-group summary::-webkit-details-marker{display:none;}
+    .main-group summary span.label{
+      flex:1;
+    }
+    .main-group summary::after{
+      content:"Click to expand ▾";
+      font-size:11px;
+      color:var(--ink-soft);
+      margin-left:12px;
+      white-space:nowrap;
+    }
+    .main-group[open] summary{
+      border-radius:12px 12px 0 0;
+    }
+    .main-group[open] summary::after{
+      content:"Click to collapse ▴";
+    }
+    .main-group-body{
+      padding:8px 6px 4px;
+    }
+
+    .info-card{
+      background:#0e1623;
+      border-color:#334158;
+      margin-bottom:14px;
+    }
+    .info-grid{
+      display:grid;
+      grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+      gap:10px;
+      font-size:12px;
+      color:var(--ink-soft);
+    }
+    .info-grid h3{
+      margin:0 0 3px;
+      font-size:12px;
+      text-transform:uppercase;
+      letter-spacing:.1em;
+      color:var(--ink);
+    }
+  </style>
+</head>
+<body>
+<div class="app">
+  <aside>
+    <h1>Audit Preparation Tool</h1>
+    <p style="font-size:13px;color:var(--ink-soft);max-width:420px;">
+      Open this tool in your browser, select the standards relevant to your certification, choose the clauses that match your audit plan, and review the clause guidance and example evidence commonly sampled during audits.
+    </p>
+    <div class="row" style="margin:8px 0 4px;">
+      <span class="tag">Self-service prep</span>
+      <span class="tag" id="save-tag">Progress saved locally</span>
+    </div>
+
+    <div class="section-title" style="margin-top:10px;">Standards</div>
+    <div class="row">
+      <div class="std-toggle active" data-std="9001">ISO 9001</div>
+      <div class="std-toggle active" data-std="14001">ISO 14001</div>
+      <div class="std-toggle active" data-std="45001">ISO 45001</div>
+    </div>
+    <p style="font-size:12px;color:var(--ink-soft);margin-top:10px;">
+      Use the toggles above to filter the clauses and summary table to the standards that apply to you.
+    </p>
+
+    <div class="section-title">Clause selection</div>
+    <p style="font-size:12px;color:var(--ink-soft);">
+      Use the clause list below to match your audit plan. Ticking or unticking a clause will update the checklist and the summary table. Click a clause name to jump to that section.
+    </p>
+    <div id="clauseFilter"></div>
+
+    <div class="section-title">Important note</div>
+    <p style="font-size:12px;color:var(--ink-soft);">
+      “<strong>Mandatory documented</strong>” refers to a formal, controlled process or document. Even where documented procedures are not required, organisations must still be able to explain and demonstrate how they meet each clause.
+    </p>
+  </aside>
+
+  <main>
+    <div class="card info-card">
+      <h2 style="margin:0 0 6px;font-size:15px;">How to read the documentation levels</h2>
+      <div class="info-grid">
+        <div>
+          <h3>“Shall”</h3>
+          <p style="margin:0;">
+            Indicates a <strong>requirement</strong>. Where the standard says “the organisation shall…”, you must be able to demonstrate that the activity is happening through explanation, evidence, or observable practice.
+          </p>
+        </div>
+        <div>
+          <h3>“Should”</h3>
+          <p style="margin:0;">
+            Indicates a <strong>recommendation</strong>. The underlying intent still needs to be met, but ISO does not insist that this is done through a formal procedure or document.
+          </p>
+        </div>
+        <div>
+          <h3>Mandatory documented</h3>
+          <p style="margin:0;">
+            The clause explicitly calls for documented information to be <strong>maintained or retained</strong>. A controlled document or record is expected (e.g. scope, policy, compliance evaluations, internal audits, management review).
+          </p>
+        </div>
+        <div>
+          <h3>Best practice to document</h3>
+          <p style="margin:0;">
+            The standard does not prescribe a specific document, but a repeatable, visible method is normally expected in practice. Registers, lists, summaries or flowcharts make it easier to demonstrate that requirements are met.
+          </p>
+        </div>
+        <div>
+          <h3>User discretion</h3>
+          <p style="margin:0;">
+            These areas can sensibly be demonstrated through discussion, observation and normal working practice. Documentation is optional and should only be introduced where it adds value rather than bureaucracy.
+          </p>
+        </div>
+      </div>
+      <p style="margin:6px 0 0;font-size:12px;color:var(--ink-soft);">
+        All <strong>“shall”</strong> statements still apply. The labels in this tool only indicate how formal the evidence is likely to be, not whether the requirement can be ignored.
+      </p>
+    </div>
+
+    <div id="clauses"></div>
+
+    <div class="card">
+      <h2 style="margin:0 0 4px;">Clause &amp; Evidence Summary</h2>
+      <p style="margin:0 0 6px;font-size:12px;color:var(--ink-soft);">
+        Quick reference only. This table summarises clauses that are in scope (based on your standard and clause selections) and gives a snapshot of common evidence typically sampled at audit.
+      </p>
+      <div style="overflow:auto;max-height:400px;border-radius:10px;">
+        <table id="summaryTable">
+          <thead>
+            <tr>
+              <th style="min-width:80px;">Clause</th>
+              <th style="min-width:180px;">Documented arrangements level</th>
+              <th style="min-width:90px;">Docs in place?</th>
+              <th style="min-width:90px;">Records ready?</th>
+              <th style="min-width:260px;">Snapshot of common evidence</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script>
+const CLAUSES = [
+  { id:"4.1", name:"4.1 – Understanding the organisation and its context", stds:["9001","14001","45001"], docLevel:"best", summary:"Determine internal and external issues that can affect the management system and its intended outcomes, including relevant climate-related issues.", docs:["Context register, SWOT, PESTLE or similar analysis (latest version)","Notes or summary of key internal and external issues","Reference to climate change and sustainability drivers where relevant"], records:["Management review minutes referencing business and context changes","Leadership or risk committee meeting notes where key issues are discussed"] },
+  { id:"4.2", name:"4.2 – Needs and expectations of interested parties", stds:["9001","14001","45001"], docLevel:"best", summary:"Identify interested parties relevant to the management system and understand their needs and expectations, including those related to climate change and legal obligations.", docs:["Interested parties register or stakeholder map","Summary of needs and expectations by stakeholder group"], records:["Evidence of periodic review of stakeholder needs (e.g. meeting notes, customer forum outputs)","Examples of new or changed requirements being captured and acted on"] },
+  { id:"4.3", name:"4.3 – Scope of the management system", stds:["9001","14001","45001"], docLevel:"mandatory", summary:"Define and maintain the documented scope of the management system, including boundaries, locations, activities and any justified exclusions.", docs:["Management system scope statement (latest approved version)","Management system manual including scope, sites and exclusions","Certification scope description (for cross-check against internal scope)"], records:[] },
+  { id:"4.4", name:"4.4 – Management system and its processes", stds:["9001","14001","45001"], docLevel:"best", summary:"Establish, implement, maintain and continually improve the management system processes and their interactions.", docs:["High-level process map or interaction diagram","Key process procedures or flowcharts","List of core and supporting processes"], records:["Examples of completed process records that demonstrate the system operating (e.g. forms, logs, reports)"] },
+  { id:"5.1", name:"5.1 – Leadership and commitment", stds:["9001","14001","45001"], docLevel:"disc", summary:"Top management demonstrates leadership and commitment to the management system and its objectives.", docs:["Organisation chart or leadership responsibility overview","Summary of how leadership integrates the management system into business processes"], records:["Management review attendance records for top management","Examples of leadership communications referencing the management system or policy","Evidence of resources being allocated following leadership decisions"] },
+  { id:"5.2", name:"5.2 – Policy", stds:["9001","14001","45001"], docLevel:"mandatory", summary:"Maintain a documented policy appropriate to the organisation, aligned with the standard and communicated to relevant parties.", docs:["Quality, Environmental and/or OH&S policy (latest signed version as applicable)","Evidence of policy communication (e.g. induction pack, intranet page, noticeboard poster)"], records:[] },
+  { id:"5.3", name:"5.3 – Organisational roles, responsibilities and authorities", stds:["9001","14001","45001"], docLevel:"best", summary:"Define, assign and communicate roles, responsibilities and authorities for the management system.", docs:["Organisation chart with key roles identified","Responsibility matrix or RACI for the management system","Role profiles or job descriptions for key post-holders"], records:["Examples of communications or meeting notes where responsibilities are confirmed or updated"] },
+  { id:"5.4-45001", name:"5.4 – Consultation and participation of workers (45001)", stds:["45001"], docLevel:"best", summary:"Establish, implement and maintain processes for consultation and participation of workers and, where they exist, workers’ representatives on OH&S matters.", docs:["Arrangements or procedure describing how workers are consulted and can participate in OH&S decisions","Description of forums or mechanisms used (e.g. H&S committee, toolbox talks, suggestion routes)"], records:["Minutes from OH&S committee or consultation meetings","Examples of worker suggestions or feedback and resulting actions"] },
+  { id:"6.1", name:"6.1 – Actions to address risks and opportunities", stds:["9001","14001","45001"], docLevel:"best", summary:"Identify and plan actions to address risks and opportunities that can affect the management system and its intended outcomes.", docs:["Risk and opportunity register or combined CRO/RO log","Method or criteria for evaluating and prioritising risks","Links to objectives or action plans where relevant"], records:["Examples of risk reviews or updates carried out","Records showing actions taken to treat significant risks or pursue opportunities"] },
+  { id:"6.1.2-14001", name:"6.1.2 – Environmental aspects (14001)", stds:["14001"], docLevel:"mandatory", summary:"Identify environmental aspects, evaluate associated impacts and determine which aspects are significant for the environmental management system.", docs:["Environmental aspects and impacts register (latest version)","Documented criteria or methodology for determining significance","Environmental improvement or action plan linked to significant aspects"], records:[] },
+  { id:"6.1.3-14001", name:"6.1.3 – Compliance obligations (14001)", stds:["14001"], docLevel:"mandatory", summary:"Determine, access and keep up to date the organisation’s environmental compliance obligations.", docs:["Environmental legal and other requirements register (latest version)","Method or procedure for monitoring changes in applicable legislation and other obligations"], records:[] },
+  { id:"6.1.2.1-45001", name:"6.1.2.1 – Hazard identification (45001)", stds:["45001"], docLevel:"mandatory", summary:"Maintain a documented process for identifying hazards arising from work activities, non-routine tasks and emergency situations.", docs:["Hazard identification and risk assessment procedure","Template or method used for capturing hazards (e.g. task risk assessment form)"], records:[] },
+  { id:"6.1.2.2-45001", name:"6.1.2.2 – Assessment of OH&S risks and other risks (45001)", stds:["45001"], docLevel:"mandatory", summary:"Assess OH&S risks and other risks to the management system using defined criteria.", docs:["Risk assessment methodology and scoring criteria","OH&S risk register or similar log (latest version)"], records:[] },
+  { id:"6.1.2.3-45001", name:"6.1.2.3 – Assessment of OH&S opportunities (45001)", stds:["45001"], docLevel:"mandatory", summary:"Identify and assess OH&S opportunities that can enhance OH&S performance.", docs:["Method for identifying OH&S opportunities (may be integrated into risk/opportunity logs)","Register or list of OH&S opportunities under consideration"], records:[] },
+  { id:"6.1.3-45001", name:"6.1.3 – Determination of legal and other requirements (45001)", stds:["45001"], docLevel:"mandatory", summary:"Determine and keep up to date legal and other OH&S requirements that are applicable to the organisation.", docs:["OH&S legal and other requirements register (latest version)","Procedure or method statement for tracking changes in OH&S legislation and guidance"], records:[] },
+  { id:"6.1.4-14001-45001", name:"6.1.4 – Planning action (14001 & 45001)", stds:["14001","45001"], docLevel:"best", summary:"Plan actions to address risks, opportunities, significant environmental aspects, OH&S hazards and compliance obligations, and integrate these actions into the management system processes.", docs:["Action plans or improvement plans linked to risks, opportunities, aspects and compliance findings","Responsibilities, timescales and resources for planned actions","Links to objectives or programmes where relevant"], records:["Evidence of actions implemented and closed (e.g. improvement logs, project plans, tracker records)","Follow-up reviews confirming that planned actions have been completed and remain effective"] },
+  { id:"6.2", name:"6.2 – Objectives and planning to achieve them", stds:["9001","14001","45001"], docLevel:"best", summary:"Set measurable objectives, plan how they will be achieved and monitor progress.", docs:["Objectives register or scorecard showing targets, owners and timescales","Plans or actions linked to achieving objectives"], records:["Progress updates or reviews against objectives","Examples of completed actions or improvements delivered"] },
+  { id:"6.3-9001", name:"6.3 – Planning of changes (9001)", stds:["9001"], docLevel:"best", summary:"Ensure changes to the quality management system are planned, carried out in a controlled manner and consider potential consequences, resource needs and the integrity of the system.", docs:["Simple change planning or change management approach (may be part of management review, project governance or a change control procedure)","Criteria or checklist for assessing the impact of significant changes on the management system"], records:["Examples of recent changes with evidence of planning (e.g. project records, change notes, management review minutes)","Evidence that risks, resources and responsibilities were considered before implementation"] },
+  { id:"7.1", name:"7.1 – Resources", stds:["9001","14001","45001"], docLevel:"disc", summary:"Ensure that sufficient people, infrastructure and environment for operations are available to support the management system.", docs:["Summary of key resource requirements (people, equipment, infrastructure)","Planned maintenance or replacement strategy for critical assets"], records:["Maintenance, inspection or service records for key equipment or facilities","Examples of resourcing decisions or approvals linked to management system needs"] },
+  { id:"7.2", name:"7.2 – Competence", stds:["9001","14001","45001"], docLevel:"best", summary:"Ensure people are competent on the basis of education, training or experience, and retain evidence where appropriate.", docs:["Competence or training matrix covering relevant roles","Definition of required competencies for key positions"], records:["Training records or certificates for 3–5 people in relevant roles","Examples of induction, toolbox talks or briefings","Records of competence assessments, appraisals or authorisations"] },
+  { id:"7.3", name:"7.3 – Awareness", stds:["9001","14001","45001"], docLevel:"disc", summary:"Ensure personnel are aware of the policy, relevant objectives, their contribution and the implications of not conforming.", docs:["Overview of how awareness is achieved (e.g. induction, briefings, team meetings)"], records:["Induction records or sign-off sheets","Examples of communications highlighting roles, responsibilities or key controls"] },
+  { id:"7.4", name:"7.4 – Communication", stds:["9001","14001","45001"], docLevel:"disc", summary:"Determine and implement internal and external communications relevant to the management system.", docs:["Summary of communication channels and responsibilities","Any communication plan for key topics (e.g. HSEQ campaigns)"], records:["Examples of internal communications (e.g. emails, notices, intranet posts)","Examples of external communications where relevant (e.g. customer or regulator updates)"] },
+  { id:"7.5", name:"7.5 – Documented information", stds:["9001","14001","45001"], docLevel:"mandatory", summary:"Control documented information required by the management system and the standard.", docs:["Documented information control procedure","Master document list or index (latest version)","Rules for document approval, issue and revision"], records:[] },
+  { id:"8.1-9001", name:"8.1 – Operational planning and control (9001)", stds:["9001"], docLevel:"best", summary:"Plan, implement and control processes needed to meet requirements for products and services.", docs:["Process maps, SOPs or work instructions for core operational activities","Criteria for acceptance and key controls","Where applicable, arrangements for outsourced processes"], records:["Examples of completed job packs, work orders or production records","Evidence of controls applied at key stages (e.g. checks, verifications, sign-offs)"] },
+  { id:"8.2-9001", name:"8.2 – Requirements for products and services (9001)", stds:["9001"], docLevel:"best", summary:"Ensure customer requirements and applicable statutory and regulatory requirements for products and services are determined, reviewed and confirmed.", docs:["Process or guidance for order review / contract review","Templates or systems used to capture customer requirements"], records:["Examples of completed order reviews or contracts","Correspondence confirming requirements and any changes"] },
+  { id:"8.3-9001", name:"8.3 – Design and development of products and services (9001)", stds:["9001"], docLevel:"best", summary:"Where design and development is in scope, plan and control design activities, including inputs, controls, verification/validation and outputs.", docs:["Design and development procedure or methodology","Templates for design inputs, reviews, verification and validation"], records:["Samples of design files, calculations, drawings or specifications","Records of design reviews, verification and validation"] },
+  { id:"8.4-9001", name:"8.4 – Control of externally provided processes, products and services (9001)", stds:["9001"], docLevel:"best", summary:"Ensure externally provided processes, products and services conform to requirements.", docs:["Supplier approval and evaluation procedure","Criteria for selection, monitoring and re-evaluation of suppliers"], records:["Approved supplier lists","Examples of supplier evaluations or performance reviews","Records of incoming inspections or checks where applicable"] },
+  { id:"8.5-9001", name:"8.5 – Production and service provision (9001)", stds:["9001"], docLevel:"best", summary:"Control production and service provision under controlled conditions.", docs:["Work instructions, job cards or method statements for key operations","Identification and traceability arrangements where required","Control of property belonging to customers or external providers"], records:["Examples of completed job cards or production records","Evidence of product identification/traceability where applicable"] },
+  { id:"8.6-9001", name:"8.6 – Release of products and services (9001)", stds:["9001"], docLevel:"best", summary:"Carry out planned arrangements to verify that product and service requirements have been met before release.", docs:["Release/checking arrangements or procedures","Definition of acceptance criteria and responsibilities"], records:["Examples of final inspection or test records","Evidence of sign-off/approval prior to release"] },
+  { id:"8.7-9001", name:"8.7 – Control of nonconforming outputs (9001)", stds:["9001"], docLevel:"best", summary:"Ensure nonconforming outputs are identified and controlled to prevent unintended use or delivery.", docs:["Nonconforming product / service control procedure","Guidance on segregation, rework, concession and scrap"], records:["Nonconformance records related to product or service outputs","Evidence of disposition decisions and any rework or concessions"] },
+  { id:"8.1-14001", name:"8.1 – Operational planning and control (14001)", stds:["14001"], docLevel:"best", summary:"Establish and control operations associated with significant environmental aspects and compliance obligations.", docs:["Operational controls or procedures for significant aspects","Waste, emissions or resource management procedures","Emergency preparedness information where relevant"], records:["Waste transfer or consignment documentation (where applicable)","Examples of monitoring records showing controls being applied in practice"] },
+  { id:"8.1-45001", name:"8.1 – Operational planning and control (45001)", stds:["45001"], docLevel:"best", summary:"Plan, implement and control processes needed to eliminate hazards and reduce OH&S risks.", docs:["Safe systems of work, method statements or procedures","Contractor management and control arrangements","Controls for outsourced or off-site work where applicable"], records:["Examples of completed permits, job packs or method statement briefings","Records of pre-use or workplace checks linked to key controls"] },
+  { id:"8.2-14001", name:"8.2 – Emergency preparedness and response (14001)", stds:["14001"], docLevel:"best", summary:"Establish, implement and maintain processes for potential environmental emergency situations.", docs:["Emergency preparedness and response arrangements for environmental incidents","Spill response or incident management procedures"], records:["Records of drills or exercises carried out","Examples of incident reports and follow-up actions where relevant"] },
+  { id:"8.2-45001", name:"8.2 – Emergency preparedness and response (45001)", stds:["45001"], docLevel:"best", summary:"Prepare for and respond to potential emergency situations affecting OH&S.", docs:["Emergency response plans and roles (e.g. fire, medical, evacuation)","Information on alarm systems and muster arrangements"], records:["Records of emergency drills or exercises (e.g. fire drills)","Post-incident or post-drill reviews and actions where applicable"] },
+  { id:"9.1", name:"9.1 – Monitoring, measurement, analysis and evaluation", stds:["9001","14001","45001"], docLevel:"best", summary:"Monitor and measure key characteristics of processes and performance, analyse results and evaluate effectiveness.", docs:["Overview of key performance indicators and monitoring activities","Definitions of what is monitored, by whom and how often"], records:["KPI reports or dashboards","Examples of completed checklists, inspections or sampling results","Evidence of actions taken based on performance trends"] },
+  { id:"9.1.2-9001", name:"9.1.2 – Customer satisfaction (9001)", stds:["9001"], docLevel:"disc", summary:"Monitor information relating to customer perception of whether requirements have been met.", docs:["Overview of how customer satisfaction is measured (e.g. surveys, complaints, reviews)"], records:["Examples of customer feedback or survey results (3–5 samples where possible)","Complaint records and responses"] },
+  { id:"9.1.2-14001", name:"9.1.2 – Evaluation of compliance (14001)", stds:["14001"], docLevel:"mandatory", summary:"Periodically evaluate compliance with environmental legal and other requirements and retain evidence of the results.", docs:["Compliance evaluation procedure or method statement","Compliance evaluation schedule or programme"], records:["Examples of completed compliance evaluations or audits","Records of actions taken where noncompliance was identified"] },
+  { id:"9.1.2-45001", name:"9.1.2 – Evaluation of compliance (45001)", stds:["45001"], docLevel:"mandatory", summary:"Periodically evaluate compliance with OH&S legal and other requirements and retain evidence of the results.", docs:["OH&S compliance evaluation procedure or method","Compliance evaluation schedule or register"], records:["Examples of completed OH&S compliance evaluations or audits","Records of actions raised and tracked to close-out"] },
+  { id:"9.2", name:"9.2 – Internal audit", stds:["9001","14001","45001"], docLevel:"mandatory", summary:"Plan, establish, implement and maintain an internal audit programme and retain evidence of implementation.", docs:["Internal audit procedure","Audit programme or schedule covering relevant standards and sites"], records:["Examples of completed internal audit reports","Evidence of audit findings being followed up and closed"] },
+  { id:"9.3", name:"9.3 – Management review", stds:["9001","14001","45001"], docLevel:"mandatory", summary:"Carry out management reviews at planned intervals, covering specified inputs and outputs.", docs:["Management review agenda or standard input/output list","Template or pack used to support management review"], records:["Latest management review minutes or presentation pack","Actions log and evidence of follow-up from management review decisions"] },
+  { id:"10", name:"10 – Improvement, nonconformity and corrective action", stds:["9001","14001","45001"], docLevel:"best", summary:"Address nonconformities, take corrective actions and identify opportunities for improvement.", docs:["Improvement or nonconformity procedure","Structure for logging NCRs, incidents and improvement ideas"], records:["Examples of nonconformity or incident reports and investigations","Corrective action records and effectiveness checks","Examples of improvement actions implemented"] },
+  { id:"legal", name:"Legal compliance – evidence examples", stds:["9001","14001","45001"], docLevel:"best", summary:"Prepare evidence commonly used to demonstrate legal and regulatory compliance relevant to the scope of certification.", docs:["Overview of key legal obligations relevant to your activities (may be taken from the legal register)"], records:["Waste carrier licences, waste transfer / consignment documentation (where applicable)","Maintenance and inspection records (e.g. LOLER, LEV, pressure systems, lifting equipment)","PAT testing reports, fixed wiring inspections and similar statutory checks","COSHH safety data sheets and substance risk assessments","Legionella risk assessment and water testing records (where applicable)","ICO registration / data protection evidence where relevant"] }
+];
+
+const clausesContainer = document.getElementById("clauses");
+const tbody = document.querySelector("#summaryTable tbody");
+const clauseFilterContainer = document.getElementById("clauseFilter");
+
+let activeStds = new Set(["9001","14001","45001"]);
+let activeClauses = new Set();
+
+const GROUPS = [
+  {key:"4", title:"Clause 4 – Context"}, {key:"5", title:"Clause 5 – Leadership"},
+  {key:"6", title:"Clause 6 – Planning"}, {key:"7", title:"Clause 7 – Support"},
+  {key:"8", title:"Clause 8 – Operation"}, {key:"9", title:"Clause 9 – Performance evaluation"},
+  {key:"10", title:"Clause 10 – Improvement"}, {key:"legal", title:"Legal compliance examples"}
+];
+
+/* --- PERSISTENCE LOGIC --- */
+function saveToStorage() {
+  const checkboxState = {};
+  document.querySelectorAll('.card[data-id]').forEach(card => {
+    const id = card.dataset.id;
+    const docs = card.querySelector('.cb-docs');
+    const recs = card.querySelector('.cb-recs');
+    const na = card.querySelector('.cb-na');
+    checkboxState[id] = {
+      docs: docs ? docs.checked : false,
+      recs: recs ? recs.checked : false,
+      na: na ? na.checked : false
+    };
+  });
+
+  const state = {
+    stds: Array.from(activeStds),
+    clauses: Array.from(activeClauses),
+    checks: checkboxState
+  };
+  
+  try {
+    localStorage.setItem('auditPrepSave', JSON.stringify(state));
+    const tag = document.getElementById('save-tag');
+    if(tag) tag.textContent = "Saved " + new Date().toLocaleTimeString();
+  } catch(e) { console.error("Local storage error", e); }
+}
+
+function loadFromStorage() {
+  const saved = localStorage.getItem('auditPrepSave');
+  if(!saved) return null;
+  try { return JSON.parse(saved); } catch(e) { return null; }
+}
+
+function clauseGroupKey(id){ return id === "legal" ? "legal" : id.split(".")[0]; }
+
+function docLevelBadge(level){
+  const span = document.createElement("span");
+  span.classList.add("badge");
+  if(level === "mandatory"){ span.classList.add("mandatory"); span.textContent = "Mandatory documented"; }
+  else if(level === "best"){ span.classList.add("best"); span.textContent = "Best practice to document"; }
+  else { span.classList.add("disc"); span.textContent = "User discretion"; }
+  return span;
+}
+
+function docLevelHint(level){
+  if(level === "mandatory") return "A formal, controlled document or record is expected for this clause (e.g. procedure, register, policy or defined process).";
+  if(level === "best") return "The standard does not prescribe a specific document, but a repeatable, visible method is normally expected in practice.";
+  return "This requirement can often be demonstrated through discussion and observation. Documentation is optional and should only be introduced where it adds value.";
+}
+
+function recomputeActiveClausesFromStds(){
+  activeClauses = new Set(CLAUSES.filter(c => c.stds.some(s => activeStds.has(s))).map(c => c.id));
+}
+
+function buildClauseFilter(){
+  clauseFilterContainer.innerHTML = "";
+  GROUPS.forEach(group => {
+    const groupClauses = CLAUSES.filter(c => clauseGroupKey(c.id) === group.key && c.stds.some(s => activeStds.has(s)));
+    if(!groupClauses.length) return;
+    const details = document.createElement("details");
+    details.className = "clause-filter-group";
+    details.open = true;
+    const summary = document.createElement("summary");
+    summary.textContent = group.title;
+    details.appendChild(summary);
+    const list = document.createElement("div");
+    list.className = "clause-filter-list";
+    groupClauses.forEach(c => {
+      const item = document.createElement("div");
+      item.className = "clause-filter-item";
+      const cb = document.createElement("input");
+      cb.type = "checkbox";
+      cb.checked = activeClauses.has(c.id);
+      cb.addEventListener("change", () => {
+        if(cb.checked) activeClauses.add(c.id); else activeClauses.delete(c.id);
+        renderClauses(); renderTable(); saveToStorage();
+      });
+      const span = document.createElement("span");
+      span.className = "cf-text";
+      span.textContent = c.name;
+      span.onclick = () => { const card = document.querySelector(`.card[data-id="${c.id}"]`); if(card) card.scrollIntoView({behavior:"smooth"}); };
+      item.appendChild(cb); item.appendChild(span); list.appendChild(item);
+    });
+    details.appendChild(list); clauseFilterContainer.appendChild(details);
+  });
+}
+
+function renderClauses(savedChecks = null){
+  clausesContainer.innerHTML = "";
+  const groupBodies = {};
+  GROUPS.forEach(group => {
+    const groupClauses = CLAUSES.filter(c => clauseGroupKey(c.id) === group.key && c.stds.some(s => activeStds.has(s)) && activeClauses.has(c.id));
+    if(!groupClauses.length) return;
+    const details = document.createElement("details");
+    details.className = "main-group";
+    const summary = document.createElement("summary");
+    summary.innerHTML = `<span class="label">${group.title}</span>`;
+    details.appendChild(summary);
+    const body = document.createElement("div");
+    body.className = "main-group-body";
+    details.appendChild(body);
+    clausesContainer.appendChild(details);
+    groupBodies[group.key] = body;
+  });
+
+  CLAUSES.forEach(clause => {
+    if(!activeClauses.has(clause.id) || !groupBodies[clauseGroupKey(clause.id)]) return;
+    const card = document.createElement("div");
+    card.className = "card"; card.dataset.id = clause.id;
+    card.innerHTML = `<h2>${clause.name}</h2>`;
+    const meta = document.createElement("div");
+    meta.className = "clause-meta"; meta.appendChild(docLevelBadge(clause.docLevel));
+    const pill = document.createElement("span"); pill.className = "pill"; pill.textContent = "Applies to: " + clause.stds.map(s=>"ISO "+s).join(", ");
+    meta.appendChild(pill); card.appendChild(meta);
+    card.innerHTML += `<div class="section-title">What this clause expects</div><p style="font-size:13px;">${clause.summary}</p>`;
+    card.innerHTML += `<div class="section-title">Documented arrangements</div><p style="font-size:12px;color:var(--ink-soft);">${docLevelHint(clause.docLevel)}</p>`;
+    
+    if(clause.docs.length){
+      card.innerHTML += `<div class="section-title">Example documented information (not exhaustive)</div>`;
+      const ul = document.createElement("ul");
+      clause.docs.forEach(d => { const li = document.createElement("li"); li.textContent = d; ul.appendChild(li); });
+      card.appendChild(ul);
+    }
+    if(clause.records.length){
+      card.innerHTML += `<div class="section-title">Example records often used as evidence</div>`;
+      card.innerHTML += `<p style="font-size:12px;color:var(--ink-soft);">Clients often use a mixture of the following records to demonstrate that they meet this clause requirement. Records are sampled during the audit whenever practical. Please prepare a minimal sample of 3 individual records; 5 samples is beneficial for stronger evidence and broader representation.</p>`;
+      const ul = document.createElement("ul");
+      clause.records.forEach(r => { const li = document.createElement("li"); li.textContent = r; ul.appendChild(li); });
+      card.appendChild(ul);
+    }
+
+    const saved = savedChecks ? savedChecks[clause.id] : null;
+    const cbRow = document.createElement("div");
+    cbRow.className = "checkbox-row";
+    cbRow.innerHTML = `
+      <label class="cb"><input type="checkbox" class="cb-docs" ${saved?.docs?'checked':''}> Documented arrangements in place</label>
+      <label class="cb"><input type="checkbox" class="cb-recs" ${saved?.recs?'checked':''}> Records readily available</label>
+      <label class="cb"><input type="checkbox" class="cb-na" ${saved?.na?'checked':''}> Not applicable to our organisation</label>
+    `;
+    card.appendChild(cbRow);
+    cbRow.querySelectorAll("input").forEach(i => i.onchange = () => {
+      if(i.className==='cb-na' && i.checked){ cbRow.querySelector('.cb-docs').checked=false; cbRow.querySelector('.cb-recs').checked=false; }
+      else if(i.checked) cbRow.querySelector('.cb-na').checked=false;
+      renderTable(); saveToStorage();
+    });
+    groupBodies[clauseGroupKey(clause.id)].appendChild(card);
+  });
+}
+
+function renderTable(){
+  tbody.innerHTML = "";
+  CLAUSES.forEach(c => {
+    if(!activeClauses.has(c.id)) return;
+    const card = document.querySelector(`.card[data-id="${c.id}"]`);
+    if(!card || card.querySelector('.cb-na').checked) return;
+    const tr = document.createElement("tr");
+    tr.innerHTML = `<td>${c.id}</td><td>${c.docLevel==='mandatory'?'Mandatory documented':c.docLevel==='best'?'Best practice to document':'User discretion'}</td>
+      <td>${card.querySelector('.cb-docs').checked?'Yes':'No'}</td>
+      <td>${card.querySelector('.cb-recs').checked?'Yes':'No'}</td>
+      <td>${[...c.docs, ...c.records].join("; ")}</td>`;
+    tbody.appendChild(tr);
+  });
+}
+
+function init(){
+  const saved = loadFromStorage();
+  if(saved){
+    activeStds = new Set(saved.stds);
+    activeClauses = new Set(saved.clauses);
+    document.querySelectorAll('.std-toggle').forEach(b => b.classList.toggle('active', activeStds.has(b.dataset.std)));
+  } else { recomputeActiveClausesFromStds(); }
+
+  document.querySelectorAll('.std-toggle').forEach(b => b.onclick = () => {
+    const s = b.dataset.std;
+    if(activeStds.has(s)){ if(activeStds.size>1) activeStds.delete(s); } else activeStds.add(s);
+    b.classList.toggle('active', activeStds.has(s));
+    recomputeActiveClausesFromStds(); buildClauseFilter(); renderClauses(); renderTable(); saveToStorage();
+  });
+
+  buildClauseFilter();
+  renderClauses(saved?.checks);
+  renderTable();
+}
+
+init();
+</script>
+</body>
+</html>
